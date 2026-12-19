@@ -1,0 +1,20 @@
+# Build output (rebuilt by `make`)
+bin/
+*.o
+
+# Python environment and cache (recreated by scripts/install.sh)
+api/.venv/
+__pycache__/
+*.pyc
+
+# Documents kept out of the repo (viva notes, project plan)
+*.pdf
+
+# Local editor / assistant settings
+.claude/
+.vscode/
+.idea/
+
+# Logs and OS files
+*.log
+.DS_Store

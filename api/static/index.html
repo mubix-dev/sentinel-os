@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelOS</title>
+<style>
+  :root {
+    --bg: #f2f4f6; --card: #ffffff; --ink: #191f28; --sub: #6b7684; --line: #e5e8eb;
+    --blue: #3182f6; --blue-soft: #e8f3ff; --red: #f04452; --red-soft: #ffeeee;
+    --green: #03b26c; --green-soft: #e5f8ef; --amber: #f59f00; --amber-soft: #fff4e0;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--blue);
+          display: grid; place-items: center; color: #fff; font-weight: 800; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.3px; }
+  .pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .pill.live { background: var(--green-soft); color: var(--green); }
+  .pill.off { background: var(--red-soft); color: var(--red); }
+  .muted { color: var(--sub); font-size: 13px; }
+  .spacer { flex: 1; }
+
+  .banner { background: var(--red); color: #fff; border-radius: 18px; padding: 18px 20px;
+            margin-bottom: 16px; display: flex; gap: 16px; align-items: center;
+            animation: pulse 1.6s ease-in-out infinite; }
+  .banner .t { font-weight: 700; font-size: 17px; }
+  .banner .d { opacity: .92; font-size: 14px; margin-top: 2px; word-break: break-all; }
+  .banner .acts { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
+  .banner button.w { background: #fff; color: var(--red); }
+  .banner button.g { background: rgba(255,255,255,.18); color: #fff; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(240,68,82,.18); } }
+
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--card); border-radius: 18px; padding: 16px 18px; }
+  .stat .k { color: var(--sub); font-size: 13px; font-weight: 600; }
+  .stat .v { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-top: 4px; }
+  .stat canvas { width: 100%; height: 36px; margin-top: 6px; display: block; }
+  .stat.wide { grid-column: span 2; }
+  .stat.half { grid-column: span 3; }
+
+  .tabs { display: flex; gap: 6px; margin: 8px 0 12px; }
+  .tab { border: 0; background: transparent; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+         font: inherit; font-weight: 700; color: var(--sub); }
+  .tab.on { background: var(--card); color: var(--ink); }
+  .badge { background: var(--red); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--sub); font-size: 12px; font-weight: 700; padding: 8px 10px;
+       border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .3px; }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 14px; }
+  tr:last-child td { border-bottom: 0; }
+  .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .chip.red { background: var(--red-soft); color: var(--red); }
+  .chip.green { background: var(--green-soft); color: var(--green); }
+  .chip.amber { background: var(--amber-soft); color: #c27c00; }
+  .chip.blue { background: var(--blue-soft); color: var(--blue); }
+  .chip.gray { background: var(--bg); color: var(--sub); }
+
+  button { border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 14px;
+           font-weight: 700; cursor: pointer; }
+  button.p { background: var(--blue); color: #fff; }
+  button.d { background: var(--red); color: #fff; }
+  button.s { background: var(--bg); color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .alert { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .alert:last-child { border-bottom: 0; }
+  .alert .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+               font-size: 18px; flex-shrink: 0; }
+  .alert .body { flex: 1; min-width: 0; }
+  .alert .ttl { font-weight: 700; }
+  .alert .dt { color: var(--sub); font-size: 13px; margin-top: 2px; word-break: break-all; }
+  .alert .acts { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .ev { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .ev:last-child { border-bottom: 0; }
+  .ev .tm { color: var(--sub); width: 64px; flex-shrink: 0; }
+  .ev .md { width: 72px; flex-shrink: 0; }
+  .ev.critical .tx, .ev.error .tx { color: var(--red); font-weight: 600; }
+  .ev.warning .tx { color: #c27c00; }
+  .empty { color: var(--sub); padding: 18px 0; text-align: center; }
+  h3 { margin: 4px 0 10px; font-size: 16px; }
+  .two { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">S</div>
+    <div>
+      <h1>SentinelOS</h1>
+      <div class="muted">Linux security &amp; resource control center</div>
+    </div>
+    <div class="spacer"></div>
+    <span id="uptime" class="muted"></span>
+    <span id="live" class="pill off">Offline</span>
+  </header>
+
+  <div id="banners"></div>
+
+  <div class="grid">
+    <div class="card stat wide"><div class="k">CPU</div><div class="v" id="cpu">–</div><canvas id="cpuc"></canvas></div>
+    <div class="card stat wide"><div class="k">Memory</div><div class="v" id="mem">–</div><canvas id="memc"></canvas></div>
+    <div class="card stat"><div class="k">Open alerts</div><div class="v" id="open">–</div><div class="muted">need a decision</div></div>
+    <div class="card stat"><div class="k">Connections</div><div class="v" id="conns">–</div><div class="muted">to the internet</div></div>
+  </div>
+  <div class="grid">
+    <div class="card stat half"><div class="k">USB Guardian</div><div class="v" style="font-size:18px" id="m-usb">–</div><div class="muted" id="m-usb-d"></div></div>
+    <div class="card stat half"><div class="k">Per-App Firewall</div><div class="v" style="font-size:18px" id="m-fw">–</div><div class="muted" id="m-fw-d"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="alerts">Alerts <span id="abadge"></span></button>
+    <button class="tab" data-t="usb">USB devices</button>
+    <button class="tab" data-t="net">Network</button>
+    <button class="tab" data-t="events">Event log</button>
+  </div>
+
+  <div class="card" id="t-alerts"></div>
+  <div class="card" id="t-usb" hidden></div>
+  <div id="t-net" hidden class="two">
+    <div class="card" id="net-conns"></div>
+    <div class="card" id="net-blocked"></div>
+  </div>
+  <div class="card" id="t-events" hidden></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hhmmss = ms => new Date(ms).toLocaleTimeString([], {hour12: false});
+const cpuHist = [], memHist = [];
+let events = [], lastEvent = 0, state = {alerts: [], usb: null, conns: [], fw: null, status: null};
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return r.json();
+}
+async function send(cmd) {
+  const r = await fetch("/api/command", {method: "POST", headers: {"Content-Type": "application/json"},
+                                         body: JSON.stringify({cmd})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) alert("Failed: " + (j.error || j.detail || r.status));
+  tick();
+}
+window.act = (id, action) => send(`alert ${id} ${action}`);
+window.usbAct = (id, action) => send(`usb ${action} ${id}`);
+window.fwAct = (target, action) => send(`fw ${action} ${target}`);
+
+function spark(canvas, data, color) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const g = canvas.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  if (data.length < 2) return;
+  const n = 60, step = w / (n - 1), pts = data.slice(-n);
+  const x0 = w - (pts.length - 1) * step, y = v => h - 2 - (Math.min(100, v) / 100) * (h - 4);
+  g.beginPath(); pts.forEach((v, i) => i ? g.lineTo(x0 + i * step, y(v)) : g.moveTo(x0, y(v)));
+  g.strokeStyle = color; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+  g.lineTo(x0 + (pts.length - 1) * step, h); g.lineTo(x0, h); g.closePath();
+  g.fillStyle = color + "22"; g.fill();
+}
+
+const KIND = {
+  usb_device: {icon: "🔌", title: a => `New USB device: ${a.name}`, bg: "var(--amber-soft)",
+               acts: [["approve", "Approve", "p"], ["block", "Block", "s"]]},
+  badusb:     {icon: "⌨️", title: a => `Keystroke injection: ${a.name}`, bg: "var(--red-soft)",
+               acts: [["block", "Keep blocked", "d"], ["allow", "Trust keyboard", "s"]]},
+};
+const STATE_CHIP = {pending: "amber", blocked: "red", allowed: "green",
+                    approved: "green", removed: "gray", trusted: "green"};
+const isOpen = a => a.state === "pending" || (a.kind === "badusb" && a.state === "blocked");
+
+function renderBanners() {
+  const open = state.alerts.filter(a => a.state === "pending").slice(-3).reverse();
+  $("banners").innerHTML = open.map(a => {
+    const k = KIND[a.kind] || KIND.usb_device;
+    return `<div class="banner"><div style="font-size:26px">${k.icon}</div><div>
+      <div class="t">${esc(k.title(a))}</div><div class="d">${esc(a.detail)}</div></div>
+      <div class="acts">${k.acts.map(([act, label], i) =>
+        `<button class="${i ? "g" : "w"}" onclick="act(${a.id},'${act}')">${label}</button>`).join("")}</div></div>`;
+  }).join("");
+}
+
+function renderAlerts() {
+  const list = state.alerts.slice().reverse();
+  const n = state.alerts.filter(a => a.state === "pending").length;
+  $("abadge").innerHTML = n ? `<span class="badge">${n}</span>` : "";
+  $("t-alerts").innerHTML = list.length ? list.map(a => {
+    const k = KIND[a.kind] || KIND.usb_device;
+    const open = isOpen(a);
+    return `<div class="alert"><div class="ic" style="background:${k.bg}">${k.icon}</div>
+      <div class="body"><div class="ttl">${esc(k.title(a))}
+        <span class="chip ${STATE_CHIP[a.state] || "gray"}">${esc(a.state)}</span></div>
+        <div class="dt">${esc(a.detail)}</div>
+        <div class="dt">${hhmmss(a.ts)} · ${esc(a.module)}</div></div>
+      <div class="acts">${open ? k.acts.map(([act, label, cls]) =>
+        `<button class="${cls}" onclick="act(${a.id},'${act}')">${label}</button>`).join("") : ""}</div></div>`;
+  }).join("") : `<div class="empty">No alerts. SentinelOS is watching.</div>`;
+}
+
+function renderUsb() {
+  const u = state.usb;
+  if (!u) { $("t-usb").innerHTML = `<div class="empty">USB Guardian not running</div>`; return; }
+  const devs = u.devices.slice().sort((a, b) => b.ts - a.ts);
+  const rows = devs.map(d => `<tr>
+    <td class="mono">${esc(d.id)}</td>
+    <td>${esc(d.product || "Unknown device")}<div class="muted">${esc(d.manufacturer)}</div></td>
+    <td class="mono">${esc(d.vid)}:${esc(d.pid)}</td>
+    <td><span class="chip ${STATE_CHIP[d.state] || "gray"}">${esc(d.state)}</span></td>
+    <td style="text-align:right">${d.state === "removed" ? "" :
+      (d.state !== "approved" && d.state !== "trusted" ? `<button class="p" onclick="usbAct('${esc(d.id)}','approve')">Approve</button> ` : "") +
+      (d.state !== "blocked" && !d.id.startsWith("usb") ? `<button class="s" onclick="usbAct('${esc(d.id)}','block')">Block</button>` : "")}</td></tr>`).join("");
+  const kbs = u.keyboards.map(k => `<tr><td class="mono">${esc(k.devnode)}</td><td>${esc(k.name)}</td>
+    <td><span class="chip ${k.grabbed ? "red" : k.trusted ? "green" : "blue"}">${k.grabbed ? "input blocked" : k.trusted ? "trusted" : "watching"}</span></td>
+    <td>${k.connected ? "connected" : "unplugged"}</td></tr>`).join("");
+  $("t-usb").innerHTML = `<h3>USB devices <span class="chip ${u.blocking_new ? "green" : "amber"}">${u.blocking_new ? "new devices blocked until approved" : "monitor only"}</span></h3>
+    <table><tr><th>Port</th><th>Device</th><th>ID</th><th>State</th><th></th></tr>${rows}</table>
+    <h3 style="margin-top:22px">Keyboards added since start</h3>
+    ${kbs ? `<table><tr><th>Node</th><th>Name</th><th>Status</th><th></th></tr>${kbs}</table>` : `<div class="empty">None yet. Run <span class="mono">sudo ./bin/badusb_sim</span> to test.</div>`}`;
+}
+
+function renderNet() {
+  const blocked = (state.fw && state.fw.blocked) || [];
+  const groups = {};
+  state.conns.forEach(c => {
+    const key = c.exe || c.comm || "(unknown)";
+    (groups[key] = groups[key] || {exe: c.exe, comm: c.comm, pids: new Set(), list: [], blocked: false});
+    groups[key].list.push(c); if (c.pid > 0) groups[key].pids.add(c.pid); if (c.blocked) groups[key].blocked = true;
+  });
+  const rows = Object.entries(groups).sort((a, b) => b[1].list.length - a[1].list.length).map(([key, g]) => {
+    const isBlocked = g.blocked || blocked.includes(g.exe) || blocked.includes(g.comm);
+    return `<tr><td><b>${esc(g.comm || "?")}</b><div class="muted mono">${esc(g.exe)}</div></td>
+      <td class="mono">${[...g.pids].join(", ")}</td>
+      <td class="mono">${g.list.slice(0, 3).map(c => `${esc(c.remote)} <span class="muted">${esc(c.proto)} ${esc(c.state)}</span>`).join("<br>")}${g.list.length > 3 ? `<br><span class="muted">+${g.list.length - 3} more</span>` : ""}</td>
+      <td style="text-align:right">${!g.exe ? "" : isBlocked
+        ? `<button class="s" onclick="fwAct('${esc(g.exe)}','unblock')">Unblock</button>`
+        : `<button class="d" onclick="fwAct('${esc(g.exe)}','block')">Block internet</button>`}</td></tr>`;
+  }).join("");
+  $("net-conns").innerHTML = `<h3>Live connections by app</h3>${rows
+    ? `<table><tr><th>App</th><th>PIDs</th><th>Remote</th><th></th></tr>${rows}</table>`
+    : `<div class="empty">No outside connections right now.</div>`}`;
+  $("net-blocked").innerHTML = `<h3>Blocked apps</h3>${blocked.length ? blocked.map(b =>
+    `<div class="alert"><div class="body"><div class="ttl mono" style="font-size:13px">${esc(b)}</div></div>
+     <div class="acts"><button class="s" onclick="fwAct('${esc(b)}','unblock')">Unblock</button></div></div>`).join("")
+    : `<div class="empty">No apps blocked.</div>`}
+    <div class="muted" style="margin-top:10px">Blocked apps are moved into the cgroup <span class="mono">sentinel_blocked</span>; an nftables rule drops their new outgoing connections.</div>`;
+}
+
+function renderEvents() {
+  const list = events.slice(-200).reverse();
+  $("t-events").innerHTML = list.length ? list.map(e => `<div class="ev ${esc(e.level)}">
+    <div class="tm">${hhmmss(e.ts)}</div><div class="md"><span class="chip gray">${esc(e.module)}</span></div>
+    <div class="tx">${esc(e.text)}</div></div>`).join("") : `<div class="empty">No events yet.</div>`;
+}
+
+function renderModules() {
+  const st = state.status;
+  const mods = {}; ((st && st.modules) || []).forEach(m => mods[m.name] = m);
+  const on = (id, m, desc) => {
+    $(id).innerHTML = m ? `<span class="chip green">Active</span>` : `<span class="chip gray">Off</span>`;
+    $(id + "-d").textContent = m ? desc(m) : "not started (check the daemon log)";
+  };
+  on("m-usb", mods.usb, m => `${m.devices.length} devices · ${m.blocking_new ? "new devices need approval" : "monitor only"}`);
+  on("m-fw", mods.fw, m => `${m.connections} connections · ${m.blocked.length} apps blocked${m.blocking_ready ? "" : " · blocking unavailable"}`);
+}
+
+async function tick() {
+  try {
+    const s = await get("/api/stats");
+    cpuHist.push(s.cpu_pct); memHist.push(s.mem_pct);
+    if (cpuHist.length > 120) { cpuHist.shift(); memHist.shift(); }
+    $("cpu").textContent = s.cpu_pct.toFixed(0) + "%";
+    $("mem").textContent = s.mem_pct.toFixed(0) + "%";
+    $("conns").textContent = s.conns;
+    $("open").textContent = s.alerts_open;
+    spark($("cpuc"), cpuHist, "#3182f6"); spark($("memc"), memHist, "#03b26c");
+    const up = Math.floor((Date.now() - s.start_ms) / 1000);
+    $("uptime").textContent = `pid ${s.daemon_pid} · up ${Math.floor(up / 60)}m ${up % 60}s`;
+    $("live").className = "pill " + (s.daemon_alive ? "live" : "off");
+    $("live").textContent = s.daemon_alive ? "Live" : "Stale";
+  } catch (e) {
+    $("live").className = "pill off"; $("live").textContent = "Offline";
+    $("uptime").textContent = String(e.message || e);
+  }
+  const results = await Promise.allSettled([get("/api/status"), get("/api/alerts"), get("/api/usb"),
+                                            get("/api/conns"), get("/api/fw"), get(`/api/events?since=${lastEvent}`)]);
+  const [st, al, usb, cn, fw, ev] = results.map(r => r.status === "fulfilled" ? r.value : null);
+  if (st) state.status = st;
+  if (al) state.alerts = al.alerts || [];
+  if (usb && usb.ok) state.usb = usb.usb;
+  if (cn && cn.ok) state.conns = cn.conns || [];
+  if (fw && fw.ok) state.fw = fw.fw;
+  if (ev && ev.events && ev.events.length) {
+    events = events.concat(ev.events).slice(-500);
+    lastEvent = ev.events[ev.events.length - 1].id;
+  }
+  renderModules(); renderBanners(); renderAlerts(); renderUsb(); renderNet(); renderEvents();
+}
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  ["alerts", "usb", "net", "events"].forEach(t => $("t-" + t).hidden = t !== b.dataset.t);
+});
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
