@@ -251,7 +251,7 @@ function renderNet() {
     `<div class="alert"><div class="body"><div class="ttl mono" style="font-size:13px">${esc(b)}</div></div>
      <div class="acts"><button class="s" onclick="fwAct('${esc(b)}','unblock')">Unblock</button></div></div>`).join("")
     : `<div class="empty">No apps blocked.</div>`}
-    <div class="muted" style="margin-top:10px">Blocked apps are moved into the cgroup <span class="mono">sentinel_blocked</span>; an nftables rule drops their new outgoing connections.</div>`;
+    <div class="muted" style="margin-top:10px">Blocked apps are moved into the cgroup <span class="mono">sentinel_blocked</span>; an nftables rule drops their new connections, and connections already open are closed.</div>`;
 }
 
 function renderEvents() {

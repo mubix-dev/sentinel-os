@@ -5,7 +5,7 @@ CSC322 Operating Systems semester project. SentinelOS is one root daemon (`senti
 | Module | What it does | Kernel interfaces |
 | --- | --- | --- |
 | USB Guardian | New USB devices stay disabled until you approve them; a keyboard that types faster than a human (BadUSB) is cut off | netlink uevents, sysfs `authorized`, evdev, `EVIOCGRAB` |
-| Per-App Firewall | Shows which process talks to which internet address; blocks internet for the apps you pick | `/proc/net/*`, `/proc/<pid>/fd`, cgroup v2, nftables |
+| Per-App Firewall | Shows which process talks to which internet address; blocks internet for the apps you pick and closes their open connections | `/proc/net/*`, `/proc/<pid>/fd`, cgroup v2, nftables |
 
 ## Architecture
 

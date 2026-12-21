@@ -94,6 +94,9 @@ void Firewall::scan() {
         c.exe = proc_exe(c.pid);
         c.blocked = std::find(blocked.begin(), blocked.end(), c.pid) != blocked.end();
     }
+    close_open_connections(conns);
+    conns.erase(std::remove_if(conns.begin(), conns.end(), [](const Connection& c) { return !c.has_remote; }),
+                conns.end());
     connections_ = std::move(conns);
     g_counters.conns = connections_.size();
     g_counters.fw_blocked_apps = block_list_.size();
@@ -124,6 +127,30 @@ void Firewall::enforce_block_list() {
             bus().warning(kModule, "Internet blocked for " + proc_comm(pid) + " (pid " + std::to_string(pid) + ")");
         }
     }
+}
+
+void Firewall::close_open_connections(const std::vector<Connection>& conns) {
+    std::vector<std::string> cmd = {"ss", "-K", "-H", "-a", "-t", "-u"};
+    size_t options = cmd.size();
+    int tcp_count = 0;
+    for (const auto& c : conns) {
+        if (!c.blocked || c.state == "SYN_SENT") continue;
+        if (!c.has_remote && c.local_port < 32768) continue;
+        if (cmd.size() > options) cmd.push_back("or");
+        if (c.has_remote)
+            cmd.insert(cmd.end(), {"(", "src", c.local, "and", "dst", c.remote, ")"});
+        else
+            cmd.insert(cmd.end(), {"(", "sport", "=", ":" + std::to_string(c.local_port), "and", "dport", "=", ":0", ")"});
+        if (starts_with(c.proto, "tcp")) tcp_count++;
+    }
+    if (cmd.size() == options) return;
+
+    std::string out;
+    int rc = run_cmd(cmd, &out);
+    if (rc != 0)
+        bus().error(kModule, "could not close open connections (is iproute2 installed?): " + trim(out));
+    else if (tcp_count > 0 && !trim(out).empty())
+        bus().info(kModule, "Closed " + std::to_string(tcp_count) + " open connections of blocked apps");
 }
 
 void Firewall::move_back(int pid) {
@@ -203,8 +230,10 @@ std::vector<Firewall::Connection> Firewall::read_connections() {
             bool outside = false, unused = false;
             Connection c;
             c.remote = decode_address(remote, v6, outside);
-            if (!outside) continue;
+            c.has_remote = remote.substr(remote.find(':') + 1) != "0000";
+            if (!outside && (tcp || c.has_remote)) continue;
             c.local = decode_address(local, v6, unused);
+            c.local_port = static_cast<unsigned>(strtoul(local.substr(local.find(':') + 1).c_str(), nullptr, 16));
             c.proto = proto;
             c.state = !tcp ? "CONNECTED" : (state >= 1 && state <= 11 ? tcp_states[state] : "?");
             c.pid = owner.count(inode) ? owner[inode] : -1;

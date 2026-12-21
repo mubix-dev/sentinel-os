@@ -13,7 +13,7 @@ step() { echo -e "\n\033[1;34m==> $*\033[0m"; }
 
 step "Installing packages"
 apt-get update -y
-apt-get install -y build-essential nftables python3-venv python3-pip
+apt-get install -y build-essential nftables iproute2 python3-venv python3-pip
 
 step "Checking kernel features"
 uname -r

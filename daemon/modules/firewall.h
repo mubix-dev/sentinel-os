@@ -23,6 +23,8 @@ private:
     struct Connection {
         std::string proto, local, remote, state;
         int pid = -1;
+        unsigned local_port = 0;
+        bool has_remote = true;
         std::string comm, exe;
         bool blocked = false;
     };
@@ -33,6 +35,7 @@ private:
     void scan();
     void enforce_block_list();
     bool on_block_list(int pid);
+    void close_open_connections(const std::vector<Connection>& conns);
     void move_back(int pid);
     std::vector<int> blocked_pids();
     std::vector<Connection> read_connections();
