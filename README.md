@@ -89,7 +89,7 @@ After about 20 letters the typing stops: SentinelOS grabbed the device (`EVIOCGR
 ./bin/net_test                         # prints OK every 2 s
 ```
 On the dashboard *Network* tab, click **Block internet** next to `net_test`. Its next connections print `BLOCKED / FAILED: Operation not permitted`, while Firefox keeps working. Click **Unblock** and it recovers.
-Blocking applies to *new* connections; a connection opened before the block finishes normally.
+Connections the app already had open are closed within about a second, so browsers lose internet too. Do not block the browser showing the dashboard: the block also covers `localhost`.
 
 ### Log report (text processing)
 ```bash
